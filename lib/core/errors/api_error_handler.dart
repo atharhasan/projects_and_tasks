@@ -32,9 +32,9 @@ class ApiErrorHandler {
       case 400:
         return _extractErrorMessage(response) ?? 'Bad request';
       case 401:
-        return 'Unauthorized. Please login again.';
+        return 'Invalid username or password. Please login again.';
       case 403:
-        return 'Forbidden. You don\'t have permission.';
+        return 'You don\'t have permission.';
       case 404:
         return 'Resource not found';
       case 500:

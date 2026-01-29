@@ -89,21 +89,21 @@ class TaskCubit extends Cubit<TaskState> {
     }
   }
 
-  Future<bool> assignUserToTask({
+  Future<Map<String, dynamic>> assignUserToTask({
     required int userId,
     required List<int> taskIds,
   }) async {
-    emit(state.copyWith(status: TaskStatus.loading, message: null));
     try {
       await assignUserToTasks(userId: userId, taskIds: taskIds);
       // Reload tasks to get updated assignments from API
       await loadTasks();
-      return true;
+      return {'success': true};
     } catch (error) {
+      // Don't change status to error - just return error details
+      // This prevents the task list from being replaced with error screen
       final message =
           error is AppException ? error.message : 'Unable to assign user';
-      emit(state.copyWith(status: TaskStatus.error, message: message));
-      return false;
+      return {'success': false, 'message': message};
     }
   }
 

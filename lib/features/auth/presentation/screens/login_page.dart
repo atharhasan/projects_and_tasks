@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_injection.dart';
 import '../../../projects/presentation/cubit/project_cubit.dart';
+import '../../domain/validators/auth_validator.dart';
 import '../cubit/auth_cubit.dart';
 
 class LoginPage extends StatelessWidget {
@@ -30,14 +31,6 @@ class _LoginPageContent extends StatefulWidget {
 class _LoginPageContentState extends State<_LoginPageContent> {
   final _userNameController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await context.read<AuthCubit>().restoreSession();
-    });
-  }
 
   @override
   void dispose() {
@@ -74,71 +67,89 @@ class _LoginPageContentState extends State<_LoginPageContent> {
                   builder: (context, state) {
                     final isLoading = state.status == AuthStatus.loading;
 
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Welcome back',
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Sign in to continue managing your projects.',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 32),
-                        TextField(
-                          controller: _userNameController,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            labelText: 'Username',
-                            border: OutlineInputBorder(),
+                    return SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Welcome back',
+                            style: Theme.of(context).textTheme.headlineMedium,
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _passwordController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Password',
-                            border: OutlineInputBorder(),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Sign in to continue managing your projects.',
+                            style: Theme.of(context).textTheme.bodyMedium,
                           ),
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: isLoading
-                              ? null
-                              : () async {
-                                  final userName =
-                                      _userNameController.text.trim();
-                                  final password =
-                                      _passwordController.text.trim();
-                                  if (userName.isEmpty || password.isEmpty) {
-                                    _showError(
-                                        'Please enter email and password');
-                                    return;
-                                  }
-                                  await authCubit.loginUser(userName, password);
-                                },
-                          child: isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Text('Login'),
-                        ),
-                        const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context)
-                                .pushReplacementNamed('/register');
-                          },
-                          child: const Text("Don't have an account? Register"),
-                        ),
-                      ],
+                          const SizedBox(height: 32),
+                          TextField(
+                            controller: _userNameController,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: const InputDecoration(
+                              labelText: 'Username',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _passwordController,
+                            obscureText: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Password',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          FilledButton(
+                            onPressed: isLoading
+                                ? null
+                                : () async {
+                                    final userName =
+                                        _userNameController.text.trim();
+                                    final password =
+                                        _passwordController.text.trim();
+
+                                    // Validate email
+                                    final userNameError =
+                                        AuthValidator.validateUsername(
+                                            userName);
+                                    if (userNameError != null) {
+                                      _showError(userNameError);
+                                      return;
+                                    }
+
+                                    // Validate password
+                                    final passwordError =
+                                        AuthValidator.validatePassword(
+                                            password);
+                                    if (passwordError != null) {
+                                      _showError(passwordError);
+                                      return;
+                                    }
+
+                                    await authCubit.loginUser(
+                                        userName, password);
+                                  },
+                            child: isLoading
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
+                                  )
+                                : const Text('Login'),
+                          ),
+                          const SizedBox(height: 12),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context)
+                                  .pushReplacementNamed('/register');
+                            },
+                            child:
+                                const Text("Don't have an account? Register"),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),

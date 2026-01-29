@@ -17,5 +17,5 @@ CreateTasksRequestDTO _$CreateTasksRequestDTOFromJson(
 Map<String, dynamic> _$CreateTasksRequestDTOToJson(
         CreateTasksRequestDTO instance) =>
     <String, dynamic>{
-      'tasks': instance.tasks,
+      'tasks': instance.tasks.map((e) => e.toJson()).toList(),
     };

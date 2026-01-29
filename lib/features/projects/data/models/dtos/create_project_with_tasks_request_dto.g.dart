@@ -21,5 +21,5 @@ Map<String, dynamic> _$CreateProjectWithTasksRequestDTOToJson(
     <String, dynamic>{
       'name': instance.name,
       'description': instance.description,
-      'tasks': instance.tasks,
+      'tasks': instance.tasks.map((e) => e.toJson()).toList(),
     };

@@ -3,7 +3,7 @@ import 'task_item_dto.dart';
 
 part 'create_project_with_tasks_request_dto.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(explicitToJson: true)
 class CreateProjectWithTasksRequestDTO {
   CreateProjectWithTasksRequestDTO({
     required this.name,

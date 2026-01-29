@@ -325,15 +325,10 @@ Contributions are welcome! Please follow these steps:
 
 ---
 
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
 
 ## 👥 Authors
 
-- **Your Name** - Initial work
+- **Athar Hasan** - Initial work
 
 ---
 
@@ -351,7 +346,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 If you encounter any issues or have questions:
 
 - **Open an issue** on GitHub
-- **Email**: your.email@example.com
+- **Email**: athar_h12@yahoo.com
 - **Documentation**: Check the docs folder for detailed guides
 
 ---

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_injection.dart';
 import '../../../projects/presentation/cubit/project_cubit.dart';
+import '../../domain/validators/auth_validator.dart';
 import '../cubit/auth_cubit.dart';
 
 class RegisterPage extends StatelessWidget {
@@ -68,86 +69,108 @@ class _RegisterPageContentState extends State<_RegisterPageContent> {
                   builder: (context, state) {
                     final isLoading = state.status == AuthStatus.loading;
 
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Create account',
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Set up your login to start tracking projects.',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 32),
-                        TextField(
-                          controller: _usernameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Username',
-                            border: OutlineInputBorder(),
+                    return SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Create account',
+                            style: Theme.of(context).textTheme.headlineMedium,
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
-                            border: OutlineInputBorder(),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Set up your login to start tracking projects.',
+                            style: Theme.of(context).textTheme.bodyMedium,
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _passwordController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Password',
-                            border: OutlineInputBorder(),
+                          const SizedBox(height: 32),
+                          TextField(
+                            controller: _usernameController,
+                            decoration: const InputDecoration(
+                              labelText: 'Username',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: isLoading
-                              ? null
-                              : () async {
-                                  final username =
-                                      _usernameController.text.trim();
-                                  final email = _emailController.text.trim();
-                                  final password =
-                                      _passwordController.text.trim();
-                                  if (username.isEmpty ||
-                                      email.isEmpty ||
-                                      password.isEmpty) {
-                                    _showError(
-                                        'Please enter username, email and password');
-                                    return;
-                                  }
-                                  await authCubit.registerUser(
-                                    username,
-                                    email,
-                                    password,
-                                  );
-                                },
-                          child: isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Text('Create account'),
-                        ),
-                        const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context)
-                                .pushReplacementNamed('/login');
-                          },
-                          child: const Text('Already have an account? Login'),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: const InputDecoration(
+                              labelText: 'Email',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _passwordController,
+                            obscureText: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Password',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          FilledButton(
+                            onPressed: isLoading
+                                ? null
+                                : () async {
+                                    final username =
+                                        _usernameController.text.trim();
+                                    final email = _emailController.text.trim();
+                                    final password =
+                                        _passwordController.text.trim();
+
+                                    // Validate username
+                                    final usernameError =
+                                        AuthValidator.validateUsername(
+                                            username);
+                                    if (usernameError != null) {
+                                      _showError(usernameError);
+                                      return;
+                                    }
+
+                                    // Validate email
+                                    final emailError =
+                                        AuthValidator.validateEmail(email);
+                                    if (emailError != null) {
+                                      _showError(emailError);
+                                      return;
+                                    }
+
+                                    // Validate password
+                                    final passwordError =
+                                        AuthValidator.validatePassword(
+                                            password);
+                                    if (passwordError != null) {
+                                      _showError(passwordError);
+                                      return;
+                                    }
+
+                                    await authCubit.registerUser(
+                                      username,
+                                      email,
+                                      password,
+                                    );
+                                  },
+                            child: isLoading
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
+                                  )
+                                : const Text('Create account'),
+                          ),
+                          const SizedBox(height: 12),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context)
+                                  .pushReplacementNamed('/login');
+                            },
+                            child: const Text('Already have an account? Login'),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),

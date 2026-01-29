@@ -123,8 +123,8 @@ void setupDependencies() {
       createProjectWithTasks: getIt(),
     ),
   );
-  getIt.registerFactory(
-    () => TaskCubit(
+  getIt.registerSingleton(
+    TaskCubit(
       createTasks: getIt(),
       getProjectTasks: getIt(),
       assignUserToTasks: getIt(),
